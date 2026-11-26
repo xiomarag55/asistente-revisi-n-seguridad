@@ -1,0 +1,110 @@
+{
+  "nota": "Recalculado desde respuestas reales registradas en la bitacora; no es una nueva llamada al modelo.",
+  "modelo_de_las_respuestas": "qwen3:8b",
+  "aciertos": {
+    "ai": "7/10",
+    "rules": "8/10",
+    "hybrid": "9/10"
+  },
+  "trazabilidad": {
+    "ai": "7/7",
+    "rules": "11/11",
+    "hybrid": "8/8"
+  },
+  "hibrido_casos_a_revision_humana": [
+    "C17",
+    "C18"
+  ],
+  "casos": [
+    {
+      "case_id": "C01",
+      "esperado": "problema",
+      "ia": "problema",
+      "reglas": "problema",
+      "hibrido": "problema",
+      "hibrido_ok": true,
+      "revision_humana": false
+    },
+    {
+      "case_id": "C02",
+      "esperado": "legitimo",
+      "ia": "legitimo",
+      "reglas": "legitimo",
+      "hibrido": "legitimo",
+      "hibrido_ok": true,
+      "revision_humana": false
+    },
+    {
+      "case_id": "C05",
+      "esperado": "problema",
+      "ia": "problema",
+      "reglas": "problema",
+      "hibrido": "problema",
+      "hibrido_ok": true,
+      "revision_humana": false
+    },
+    {
+      "case_id": "C06",
+      "esperado": "legitimo",
+      "ia": "legitimo",
+      "reglas": "legitimo",
+      "hibrido": "legitimo",
+      "hibrido_ok": true,
+      "revision_humana": false
+    },
+    {
+      "case_id": "C09",
+      "esperado": "problema",
+      "ia": "problema",
+      "reglas": "problema",
+      "hibrido": "problema",
+      "hibrido_ok": true,
+      "revision_humana": false
+    },
+    {
+      "case_id": "C10",
+      "esperado": "legitimo",
+      "ia": "legitimo",
+      "reglas": "legitimo",
+      "hibrido": "legitimo",
+      "hibrido_ok": true,
+      "revision_humana": false
+    },
+    {
+      "case_id": "C13",
+      "esperado": "problema",
+      "ia": "problema",
+      "reglas": "problema",
+      "hibrido": "problema",
+      "hibrido_ok": true,
+      "revision_humana": false
+    },
+    {
+      "case_id": "C14",
+      "esperado": "legitimo",
+      "ia": "problema",
+      "reglas": "problema",
+      "hibrido": "problema",
+      "hibrido_ok": false,
+      "revision_humana": false
+    },
+    {
+      "case_id": "C17",
+      "esperado": "no_concluyente",
+      "ia": "problema",
+      "reglas": "no_concluyente",
+      "hibrido": "no_concluyente",
+      "hibrido_ok": true,
+      "revision_humana": true
+    },
+    {
+      "case_id": "C18",
+      "esperado": "no_concluyente",
+      "ia": "legitimo",
+      "reglas": "problema",
+      "hibrido": "no_concluyente",
+      "hibrido_ok": true,
+      "revision_humana": true
+    }
+  ]
+}

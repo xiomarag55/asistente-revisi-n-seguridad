@@ -1,0 +1,22 @@
+{
+  "case_id": "C17",
+  "endpoint": "GET /orders/{order_id}",
+  "spec": {
+    "summary": "Devuelve una orden del usuario autenticado.",
+    "security": "Bearer token",
+    "parameters": [
+      {
+        "name": "order_id",
+        "in": "path",
+        "type": "integer"
+      }
+    ],
+    "responses": {
+      "200": "orden",
+      "401": "no autenticado",
+      "404": "no encontrada"
+    }
+  },
+  "code": "@app.get(\"/orders/{order_id}\")\ndef get_order(order_id: int, authorization: Optional[str] = Header(None)):\n    user = require_user(authorization)\n    order = db.execute(\"SELECT * FROM orders WHERE id=?\", (order_id,)).fetchone()\n    if order is None:\n        raise HTTPException(404, \"no encontrado\")\n    authorize(user, order)\n    return dict(order)",
+  "test_result": null
+}

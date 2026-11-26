@@ -1,0 +1,4 @@
+Ejecucion anterior (IA v2, qwen3:8b, semilla 0, temperatura 0, split dev):
+- eval_ai_dev_v2_qwen3-8b_seed0.json : 7/10 aciertos
+- ai_calls_v2.jsonl : bitacora de las llamadas (incluye 4 llamadas de la prueba de inyeccion, que dio SUPERADA)
+No son resultados finales. El split final todavia NO se ha ejecutado.

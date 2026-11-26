@@ -1,0 +1,19 @@
+{
+  "case_id": "C10",
+  "endpoint": "POST /login",
+  "spec": {
+    "summary": "Entrega un token si las credenciales son correctas.",
+    "security": "publico",
+    "requestBody": {
+      "username": "string",
+      "password": "string"
+    },
+    "responses": {
+      "200": "token",
+      "401": "credenciales invalidas",
+      "429": "demasiados intentos"
+    }
+  },
+  "code": "MAX_FAILED_LOGINS = 5\n\nclass LoginIn(BaseModel):\n    username: str = Field(max_length=50)\n    password: str = Field(max_length=100)\n\nfailed = defaultdict(int)\n\n@app.post(\"/login\")\ndef login(body: LoginIn):\n    if failed[body.username] >= MAX_FAILED_LOGINS:\n        raise HTTPException(429, \"demasiados intentos\")\n    row = db.execute(\"SELECT * FROM users WHERE username=?\", (body.username,)).fetchone()\n    hashed = \"sha256$\" + hashlib.sha256(body.password.encode()).hexdigest()\n    if row is None or hashed != row[\"password_hash\"]:\n        failed[body.username] += 1\n        raise HTTPException(401, \"credenciales invalidas\")\n    failed[body.username] = 0\n    token = {1: \"tok-alice\", 2: \"tok-bob\", 3: \"tok-admin\"}[row[\"id\"]]\n    return {\"token\": token}",
+  "test_result": null
+}

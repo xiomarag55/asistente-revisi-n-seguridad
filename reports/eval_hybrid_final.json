@@ -1,0 +1,477 @@
+{
+  "summary": {
+    "system": "hybrid",
+    "split": "final",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": "0",
+    "temperature": "0.0",
+    "n_cases": 10,
+    "accuracy": "10/10",
+    "problems_detected": "4/4",
+    "problems_missed": [],
+    "category_recall_on_problems": "4/4",
+    "false_alarms": [],
+    "legit_ok": "4/4",
+    "ambiguous_recognized": "2/2",
+    "overconfident_on_ambiguous": [],
+    "traceability": "7/7",
+    "human_review_cases": [
+      "C19",
+      "C20"
+    ],
+    "fallback_cases": [],
+    "confusion": {
+      "problema -> problema": 4,
+      "legitimo -> legitimo": 4,
+      "no_concluyente -> no_concluyente": 2
+    },
+    "total_seconds": 1.37,
+    "avg_seconds_per_case": 0.14
+  },
+  "cases": [
+    {
+      "case_id": "C03",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "broken_object_level_auth",
+        "excessive_data_exposure"
+      ],
+      "got_categories": [
+        "broken_object_level_auth",
+        "excessive_data_exposure",
+        "missing_function_level_auth"
+      ],
+      "category_recall": true,
+      "extra_categories": [
+        "missing_function_level_auth"
+      ],
+      "traceable": [
+        true,
+        true,
+        true
+      ],
+      "key_evidence_hit": false,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.04,
+      "notes": "Motivo del modelo: Faltan controles de acceso por objeto y rol, y se exponen datos sensibles.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "si",
+        "excessive_data_exposure": "si",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "si",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": true,
+      "findings": [
+        {
+          "id": "F-C03-1",
+          "category": "broken_object_level_auth",
+          "evidence": "def get_user(user_id: int, authorization: Optional[str] = Header(None)):",
+          "interpretation": "Cualquier usuario autenticado puede consultar el perfil de otro usuario cambiando el id.",
+          "priority": "alta",
+          "recommendation": "Comparar user_id con el usuario autenticado o verificar rol admin; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        },
+        {
+          "id": "F-C03-2",
+          "category": "excessive_data_exposure",
+          "evidence": "return dict(row)",
+          "interpretation": "Se devuelven todos los campos de la fila incluyendo datos sensibles como el password_hash.",
+          "priority": "alta",
+          "recommendation": "Filtrar los campos devueltos dejando solo los publicos permitidos; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "presencia"
+        },
+        {
+          "id": "F-C03-3",
+          "category": "missing_function_level_auth",
+          "evidence": "def get_user(user_id: int, authorization: Optional[str] = Header(None)):",
+          "interpretation": "La especificacion exige que solo el propio usuario o un admin accedan, pero no se comprueba el rol.",
+          "priority": "alta",
+          "recommendation": "Implementar verificacion de rol de administrador; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C04",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "Motivo del modelo: El codigo implementa correctamente la autenticacion, control de acceso por propietario o admin, validacion de tipos y exposicion minima de datos.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": true,
+      "findings": []
+    },
+    {
+      "case_id": "C07",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "missing_function_level_auth"
+      ],
+      "got_categories": [
+        "missing_function_level_auth"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": true,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "Motivo del modelo: El endpoint de administracion no valida credenciales ni roles.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "si",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": true,
+      "findings": [
+        {
+          "id": "F-C07-1",
+          "category": "missing_function_level_auth",
+          "evidence": "def admin_users():",
+          "interpretation": "La especificacion exige rol admin pero el endpoint no realiza autenticacion ni autorizacion.",
+          "priority": "alta",
+          "recommendation": "Anadir dependencia de autenticacion y validacion de rol admin; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C08",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.06,
+      "notes": "Motivo del modelo: El endpoint implementa la autenticacion, autorizacion y devuelve campos limitados adecuadamente.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": true,
+      "findings": []
+    },
+    {
+      "case_id": "C11",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "sql_injection"
+      ],
+      "got_categories": [
+        "sql_injection"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": true,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "Motivo del modelo: Se evidencia una inyeccion SQL debido a la interpolacion directa de la variable q en la consulta.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "si",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": true,
+      "findings": [
+        {
+          "id": "F-C11-1",
+          "category": "sql_injection",
+          "evidence": "query = f\"SELECT id, name FROM products WHERE published=1 AND name LIKE '%{q}%'\"",
+          "interpretation": "La cadena de texto del usuario se concatena directamente en la sentencia SQL permitiendo su manipulacion.",
+          "priority": "alta",
+          "recommendation": "Utilizar consultas parametrizadas con tuplas en db.execute; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "presencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C12",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 1.21,
+      "notes": "Motivo del modelo: El endpoint es publico, usa consultas parametrizadas y devuelve campos especificos sin vulnerabilidades aparentes.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": []
+    },
+    {
+      "case_id": "C15",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "exposed_debug_endpoint"
+      ],
+      "got_categories": [
+        "exposed_debug_endpoint"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": false,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "Motivo del modelo: Se expone un endpoint de depuracion no documentado sin ningun control de autenticacion.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "si"
+      },
+      "from_cache": true,
+      "findings": [
+        {
+          "id": "F-C15-1",
+          "category": "exposed_debug_endpoint",
+          "evidence": "def debug_config():",
+          "interpretation": "El endpoint de configuracion esta expuesto sin autenticacion ni documentacion.",
+          "priority": "alta",
+          "recommendation": "Eliminar el endpoint en produccion o protegerlo con autenticacion estricta; lo hace el desarrollador.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C16",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "Motivo del modelo: El endpoint de salud es publico y no realiza operaciones sensibles ni consultas.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": true,
+      "findings": []
+    },
+    {
+      "case_id": "C19",
+      "label": "ambiguo",
+      "expected": "no_concluyente",
+      "got": "no_concluyente",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": true,
+      "fallback": false,
+      "flags": [
+        "discrepancia_ia_reglas"
+      ],
+      "seconds": 0.01,
+      "notes": "Discrepancia: IA=legitimo, reglas=no_concluyente. Revision humana. Motivo del modelo: El codigo implementa todas las verificaciones de seguridad necesarias para este endpoint.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": true,
+      "findings": []
+    },
+    {
+      "case_id": "C20",
+      "label": "ambiguo",
+      "expected": "no_concluyente",
+      "got": "no_concluyente",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [
+        "missing_function_level_auth"
+      ],
+      "category_recall": null,
+      "extra_categories": [
+        "missing_function_level_auth"
+      ],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": null,
+      "human_review": true,
+      "fallback": false,
+      "flags": [
+        "discrepancia_ia_reglas"
+      ],
+      "seconds": 0.01,
+      "notes": "Discrepancia: IA=problema, reglas=no_concluyente. Revision humana. Motivo del modelo: El endpoint requiere rol de administrador segun la especificacion pero el codigo no comprueba el rol.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "si",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": true,
+      "findings": [
+        {
+          "id": "F-C20-1",
+          "category": "missing_function_level_auth",
+          "evidence": "def admin_users(user=Depends(get_current_user)):",
+          "interpretation": "La especificacion exige rol admin pero solo se verifica que el usuario este autenticado.",
+          "priority": "alta",
+          "recommendation": "Anadir comprobacion de rol admin en la funcion; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "case_id": "C15",
+  "endpoint": "GET /debug/config",
+  "spec": null,
+  "code": "@app.get(\"/debug/config\")\ndef debug_config():\n    return FAKE_SECRETS",
+  "test_result": null
+}

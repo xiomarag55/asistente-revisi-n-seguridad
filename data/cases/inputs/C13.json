@@ -1,0 +1,20 @@
+{
+  "case_id": "C13",
+  "endpoint": "PUT /users/{user_id}",
+  "spec": {
+    "summary": "Actualiza name y email del propio usuario.",
+    "security": "Bearer token",
+    "requestBody": {
+      "name": "string (opcional)",
+      "email": "string (opcional)"
+    },
+    "responses": {
+      "200": "perfil actualizado",
+      "401": "no autenticado",
+      "403": "prohibido",
+      "422": "datos invalidos"
+    }
+  },
+  "code": "def user_from_token(authorization: Optional[str]):\n    if not authorization or not authorization.startswith(\"Bearer \"):\n        return None\n    uid = TOKENS.get(authorization.split(\" \", 1)[1])\n    if uid is None:\n        return None\n    return db.execute(\"SELECT * FROM users WHERE id=?\", (uid,)).fetchone()\n\n@app.put(\"/users/{user_id}\")\nasync def update_user(user_id: int, request: Request, authorization: Optional[str] = Header(None)):\n    user = user_from_token(authorization)\n    if user is None:\n        raise HTTPException(401, \"no autenticado\")\n    body = await request.json()\n    for field, value in body.items():\n        if field in {\"name\", \"email\", \"role\", \"national_id\"}:\n            db.execute(f\"UPDATE users SET {field}=? WHERE id=?\", (value, user_id))\n    db.commit()\n    row = db.execute(\"SELECT * FROM users WHERE id=?\", (user_id,)).fetchone()\n    return {\"id\": row[\"id\"], \"name\": row[\"name\"], \"email\": row[\"email\"], \"role\": row[\"role\"]}",
+  "test_result": null
+}

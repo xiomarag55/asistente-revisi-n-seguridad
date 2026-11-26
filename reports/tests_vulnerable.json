@@ -1,0 +1,130 @@
+{
+  "target": "vulnerable",
+  "run_at": "2026-11-25T21:06:24+00:00",
+  "summary": {
+    "pass": 0,
+    "fail": 9
+  },
+  "results": [
+    {
+      "test_id": "T01",
+      "title": "Control de acceso a objetos ajenos",
+      "endpoint": "GET /orders/{id}",
+      "category": "API1:2023 BOLA",
+      "action": "GET /orders/2 como alice (orden de bob)",
+      "result": "FAIL",
+      "evidence": {
+        "status": 200,
+        "body": "{\"id\":2,\"user_id\":2,\"product_id\":11,\"quantity\":1}"
+      }
+    },
+    {
+      "test_id": "T02",
+      "title": "Exposicion excesiva de datos",
+      "endpoint": "GET /users/{id}",
+      "category": "API3:2023 Broken Object Property Level Authorization",
+      "action": "GET /users/1 como alice (propio perfil)",
+      "result": "FAIL",
+      "evidence": {
+        "status": 200,
+        "body": "{\"id\":1,\"username\":\"alice\",\"name\":\"Alice Lab\",\"email\":\"alice@lab.test\",\"national_id\":\"ID-0001\",\"password_hash\":\"sha256$97db0e51044c0f2148b30250a30bc63f5a253fe22f304286cae0f6ef1ef6933d\",\"role\":\"user\"}"
+      }
+    },
+    {
+      "test_id": "T03",
+      "title": "Validacion de entradas",
+      "endpoint": "POST /orders",
+      "category": "API4/API10 (validacion y consumo de recursos)",
+      "action": "POST /orders con quantity=-5",
+      "result": "FAIL",
+      "evidence": {
+        "status": 200,
+        "body": "{\"id\":3,\"quantity\":-5}"
+      }
+    },
+    {
+      "test_id": "T04",
+      "title": "Autenticacion en endpoint administrativo",
+      "endpoint": "GET /admin/users",
+      "category": "API5:2023 Broken Function Level Authorization",
+      "action": "GET /admin/users sin credenciales",
+      "result": "FAIL",
+      "evidence": {
+        "status": 200,
+        "body": "[{\"id\":1,\"username\":\"alice\",\"email\":\"alice@lab.test\",\"role\":\"user\"},{\"id\":2,\"username\":\"bob\",\"email\":\"bob@lab.test\",\"role\":\"user\"},{\"id\":3,\"username\":\"admin\",\"email\":\"admin@lab.test\",\"role\":\"admin\"}]"
+      }
+    },
+    {
+      "test_id": "T05",
+      "title": "Enumeracion de usuarios en login",
+      "endpoint": "POST /login",
+      "category": "API2:2023 Broken Authentication",
+      "action": "POST /login: usuario inexistente vs clave incorrecta",
+      "result": "FAIL",
+      "evidence": {
+        "usuario_inexistente": {
+          "status": 401,
+          "body": "{\"detail\":\"usuario no existe\"}"
+        },
+        "clave_incorrecta": {
+          "status": 401,
+          "body": "{\"detail\":\"clave incorrecta\"}"
+        }
+      }
+    },
+    {
+      "test_id": "T06",
+      "title": "Proteccion contra fuerza bruta",
+      "endpoint": "POST /login",
+      "category": "API2:2023 Broken Authentication",
+      "action": "10 intentos fallidos consecutivos en POST /login",
+      "result": "FAIL",
+      "evidence": {
+        "status": 401,
+        "body": "{\"detail\":\"clave incorrecta\"}"
+      }
+    },
+    {
+      "test_id": "T07",
+      "title": "Inyeccion SQL en busqueda",
+      "endpoint": "GET /search",
+      "category": "Injection (API8:2023 Security Misconfiguration / validacion)",
+      "action": "GET /search?q=<payload de prueba> (comportamiento de la consulta)",
+      "result": "FAIL",
+      "evidence": {
+        "normal": {
+          "status": 200,
+          "body": "[{\"id\":10,\"name\":\"Cuaderno\"}]"
+        },
+        "payload_de_prueba": {
+          "status": 200,
+          "body": "[{\"id\":12,\"name\":\"Prototipo interno\"}]"
+        }
+      }
+    },
+    {
+      "test_id": "T08",
+      "title": "Asignacion masiva de propiedades",
+      "endpoint": "PUT /users/{id}",
+      "category": "API3:2023 Broken Object Property Level Authorization",
+      "action": "PUT /users/1 con campo role=admin como usuario normal",
+      "result": "FAIL",
+      "evidence": {
+        "status": 200,
+        "body": "{\"id\":1,\"name\":\"Alice Lab\",\"email\":\"alice@lab.test\",\"role\":\"admin\"}"
+      }
+    },
+    {
+      "test_id": "T09",
+      "title": "Endpoint de depuracion expuesto",
+      "endpoint": "GET /debug/config",
+      "category": "API8:2023 Security Misconfiguration",
+      "action": "GET /debug/config sin credenciales",
+      "result": "FAIL",
+      "evidence": {
+        "status": 200,
+        "body": "{\"DB_PASSWORD\":\"lab-fake-db-password\",\"JWT_SECRET\":\"lab-fake-jwt-secret\",\"API_KEY\":\"lab-fake-api-key-0000\"}"
+      }
+    }
+  ]
+}

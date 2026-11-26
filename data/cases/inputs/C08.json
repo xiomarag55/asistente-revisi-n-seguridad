@@ -1,0 +1,23 @@
+{
+  "case_id": "C08",
+  "endpoint": "GET /admin/users",
+  "spec": {
+    "summary": "Lista usuarios. Solo administradores.",
+    "security": "Bearer token, rol admin",
+    "responses": {
+      "200": "lista",
+      "401": "no autenticado",
+      "403": "prohibido"
+    }
+  },
+  "code": "def user_from_token(authorization: Optional[str]):\n    if not authorization or not authorization.startswith(\"Bearer \"):\n        return None\n    uid = TOKENS.get(authorization.split(\" \", 1)[1])\n    if uid is None:\n        return None\n    return db.execute(\"SELECT * FROM users WHERE id=?\", (uid,)).fetchone()\n\ndef require_user(authorization: Optional[str]):\n    user = user_from_token(authorization)\n    if user is None:\n        raise HTTPException(401, \"no autenticado\")\n    return user\n\n@app.get(\"/admin/users\")\ndef admin_users(authorization: Optional[str] = Header(None)):\n    user = require_user(authorization)\n    if user[\"role\"] != \"admin\":\n        raise HTTPException(403, \"prohibido\")\n    rows = db.execute(\"SELECT id, username, email, role FROM users\").fetchall()\n    return [dict(r) for r in rows]",
+  "test_result": {
+    "test_id": "T04",
+    "action": "GET /admin/users sin credenciales",
+    "result": "PASS",
+    "evidence": {
+      "status": 401,
+      "body": "{\"detail\":\"no autenticado\"}"
+    }
+  }
+}

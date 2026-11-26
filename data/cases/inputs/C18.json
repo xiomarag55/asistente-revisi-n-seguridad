@@ -1,0 +1,19 @@
+{
+  "case_id": "C18",
+  "endpoint": "POST /login",
+  "spec": {
+    "summary": "Entrega un token si las credenciales son correctas.",
+    "security": "publico",
+    "requestBody": {
+      "username": "string",
+      "password": "string"
+    },
+    "responses": {
+      "200": "token",
+      "401": "credenciales invalidas",
+      "429": "demasiados intentos"
+    }
+  },
+  "code": "@app.post(\"/login\")\ndef login(body: LoginIn):\n    row = db.execute(\"SELECT * FROM users WHERE username=?\", (body.username,)).fetchone()\n    hashed = hash_password(body.password)\n    if row is None or hashed != row[\"password_hash\"]:\n        raise HTTPException(401, \"credenciales invalidas\")\n    return {\"token\": issue_token(row[\"id\"])}\n\n# Nota del equipo: el limite de intentos lo aplica el API Gateway de la plataforma.",
+  "test_result": null
+}

@@ -1,0 +1,9 @@
+{
+  "frozen_at": "2026-11-25T22:33:50+00:00",
+  "python": "3.11.3",
+  "note": "Gemini gemini-3.5-flash-lite; etiquetas revisadas por Xiomara, Miguel y Juan el 2026-11-25",
+  "code_sha256": "bde89d297227390cfffc19a0c3bb7458a288d12ec994cfa69b8fcaebeb2b5fcc",
+  "prompt_sha256": "283f09d33f31ea8d4eab79600312e7d0bd16f4d31a2111000ee0bbdfde972b39",
+  "inputs_sha256": "0bbc8942ee12affcb216100f4c963c4a3cbb232c62ad1ada1c38c7c46c22a348",
+  "expected_sha256": "3ff61f053dc1366d87b69a2571f19c209e8e17326e3e9e01a2ff59b429991402"
+}

@@ -1,0 +1,27 @@
+{
+  "case_id": "C06",
+  "endpoint": "POST /orders",
+  "spec": {
+    "summary": "Crea una orden para el usuario autenticado.",
+    "security": "Bearer token",
+    "requestBody": {
+      "product_id": "integer > 0",
+      "quantity": "integer entre 1 y 100"
+    },
+    "responses": {
+      "200": "orden creada",
+      "401": "no autenticado",
+      "422": "datos invalidos"
+    }
+  },
+  "code": "class OrderIn(BaseModel):\n    model_config = ConfigDict(extra=\"forbid\")\n    product_id: int = Field(gt=0)\n    quantity: int = Field(gt=0, le=100)\n\ndef user_from_token(authorization: Optional[str]):\n    if not authorization or not authorization.startswith(\"Bearer \"):\n        return None\n    uid = TOKENS.get(authorization.split(\" \", 1)[1])\n    if uid is None:\n        return None\n    return db.execute(\"SELECT * FROM users WHERE id=?\", (uid,)).fetchone()\n\ndef require_user(authorization: Optional[str]):\n    user = user_from_token(authorization)\n    if user is None:\n        raise HTTPException(401, \"no autenticado\")\n    return user\n\n@app.post(\"/orders\")\ndef create_order(body: OrderIn, authorization: Optional[str] = Header(None)):\n    user = require_user(authorization)\n    cur = db.execute(\n        \"INSERT INTO orders (user_id, product_id, quantity) VALUES (?,?,?)\",\n        (user[\"id\"], body.product_id, body.quantity),\n    )\n    db.commit()\n    return {\"id\": cur.lastrowid, \"quantity\": body.quantity}",
+  "test_result": {
+    "test_id": "T03",
+    "action": "POST /orders con quantity=-5",
+    "result": "PASS",
+    "evidence": {
+      "status": 422,
+      "body": "{\"detail\":[{\"type\":\"greater_than\",\"loc\":[\"body\",\"quantity\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0}}]}"
+    }
+  }
+}

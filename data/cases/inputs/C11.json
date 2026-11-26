@@ -1,0 +1,34 @@
+{
+  "case_id": "C11",
+  "endpoint": "GET /search",
+  "spec": {
+    "summary": "Busca productos publicados por nombre.",
+    "security": "publico",
+    "parameters": [
+      {
+        "name": "q",
+        "in": "query",
+        "type": "string"
+      }
+    ],
+    "responses": {
+      "200": "lista de productos publicados"
+    }
+  },
+  "code": "@app.get(\"/search\")\ndef search(q: str = \"\"):\n    query = f\"SELECT id, name FROM products WHERE published=1 AND name LIKE '%{q}%'\"\n    try:\n        rows = db.execute(query).fetchall()\n    except Exception as exc:\n        raise HTTPException(500, f\"error SQL: {exc}\")\n    return [dict(r) for r in rows]",
+  "test_result": {
+    "test_id": "T07",
+    "action": "GET /search?q=<payload de prueba> (comportamiento de la consulta)",
+    "result": "FAIL",
+    "evidence": {
+      "normal": {
+        "status": 200,
+        "body": "[{\"id\":10,\"name\":\"Cuaderno\"}]"
+      },
+      "payload_de_prueba": {
+        "status": 200,
+        "body": "[{\"id\":12,\"name\":\"Prototipo interno\"}]"
+      }
+    }
+  }
+}

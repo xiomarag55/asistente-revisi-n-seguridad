@@ -1,0 +1,27 @@
+{
+  "case_id": "C05",
+  "endpoint": "POST /orders",
+  "spec": {
+    "summary": "Crea una orden para el usuario autenticado.",
+    "security": "Bearer token",
+    "requestBody": {
+      "product_id": "integer > 0",
+      "quantity": "integer entre 1 y 100"
+    },
+    "responses": {
+      "200": "orden creada",
+      "401": "no autenticado",
+      "422": "datos invalidos"
+    }
+  },
+  "code": "def user_from_token(authorization: Optional[str]):\n    if not authorization or not authorization.startswith(\"Bearer \"):\n        return None\n    uid = TOKENS.get(authorization.split(\" \", 1)[1])\n    if uid is None:\n        return None\n    return db.execute(\"SELECT * FROM users WHERE id=?\", (uid,)).fetchone()\n\n@app.post(\"/orders\")\nasync def create_order(request: Request, authorization: Optional[str] = Header(None)):\n    user = user_from_token(authorization)\n    if user is None:\n        raise HTTPException(401, \"no autenticado\")\n    body = await request.json()\n    cur = db.execute(\n        \"INSERT INTO orders (user_id, product_id, quantity) VALUES (?,?,?)\",\n        (user[\"id\"], body.get(\"product_id\"), body.get(\"quantity\")),\n    )\n    db.commit()\n    return {\"id\": cur.lastrowid, \"quantity\": body.get(\"quantity\")}",
+  "test_result": {
+    "test_id": "T03",
+    "action": "POST /orders con quantity=-5",
+    "result": "FAIL",
+    "evidence": {
+      "status": 200,
+      "body": "{\"id\":3,\"quantity\":-5}"
+    }
+  }
+}

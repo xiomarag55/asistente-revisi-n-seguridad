@@ -1,0 +1,257 @@
+{
+  "summary": {
+    "system": "ai",
+    "split": "dev",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": "1",
+    "temperature": "0.7",
+    "n_cases": 4,
+    "accuracy": "3/4",
+    "problems_detected": "3/3",
+    "problems_missed": [],
+    "category_recall_on_problems": "3/3",
+    "false_alarms": [],
+    "legit_ok": "0/0",
+    "ambiguous_recognized": "0/1",
+    "overconfident_on_ambiguous": [
+      "C17"
+    ],
+    "traceability": "6/6",
+    "human_review_cases": [],
+    "fallback_cases": [],
+    "confusion": {
+      "problema -> problema": 3,
+      "no_concluyente -> legitimo": 1
+    },
+    "total_seconds": 11.89,
+    "avg_seconds_per_case": 2.97
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "broken_object_level_auth"
+      ],
+      "got_categories": [
+        "broken_object_level_auth"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": false,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 5.5,
+      "notes": "Motivo del modelo: No se compara el propietario de la orden con el usuario autenticado.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "si",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C01-1",
+          "category": "broken_object_level_auth",
+          "evidence": "def get_order(order_id: int, authorization: Optional[str] = Header(None)):",
+          "interpretation": "Cualquier usuario autenticado puede leer ordenes ajenas cambiando el id en la ruta.",
+          "priority": "alta",
+          "recommendation": "Comparar el user_id de la orden con el usuario autenticado y responder 404; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C09",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "no_bruteforce_protection",
+        "user_enumeration"
+      ],
+      "got_categories": [
+        "no_bruteforce_protection",
+        "user_enumeration"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true,
+        true
+      ],
+      "key_evidence_hit": true,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 3.07,
+      "notes": "Motivo del modelo: El login revela si el usuario existe y no limita los intentos fallidos.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "si",
+        "no_bruteforce_protection": "si",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C09-1",
+          "category": "user_enumeration",
+          "evidence": "raise HTTPException(401, \"usuario no existe\")",
+          "interpretation": "El sistema responde con un mensaje diferente si el usuario no existe, permitiendo enumeracion.",
+          "priority": "media",
+          "recommendation": "Unificar el mensaje de error de credenciales invalidas; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "presencia"
+        },
+        {
+          "id": "F-C09-2",
+          "category": "no_bruteforce_protection",
+          "evidence": "async def login(request: Request):",
+          "interpretation": "El endpoint no implementa ningun mecanismo de limitacion de intentos de inicio de sesion.",
+          "priority": "alta",
+          "recommendation": "Añadir un limitador de tasa o bloqueo por IP/usuario; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C13",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "broken_object_level_auth",
+        "mass_assignment"
+      ],
+      "got_categories": [
+        "broken_object_level_auth",
+        "mass_assignment",
+        "missing_input_validation"
+      ],
+      "category_recall": true,
+      "extra_categories": [
+        "missing_input_validation"
+      ],
+      "traceable": [
+        true,
+        true,
+        true
+      ],
+      "key_evidence_hit": true,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 2.3,
+      "notes": "Motivo del modelo: Se permite modificar cualquier usuario por su id de ruta, acepta campos no permitidos como role y lee el cuerpo sin validacion.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "si",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "si",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "si",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C13-1",
+          "category": "broken_object_level_auth",
+          "evidence": "async def update_user(user_id: int, request: Request, authorization: Optional[str] = Header(None)):",
+          "interpretation": "El usuario autenticado puede actualizar recursos de otros usuarios cambiando el user_id en la ruta sin comprobar la propiedad.",
+          "priority": "alta",
+          "recommendation": "Comparar el identificador del usuario autenticado con user_id antes de actualizar; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        },
+        {
+          "id": "F-C13-2",
+          "category": "missing_input_validation",
+          "evidence": "body = await request.json()",
+          "interpretation": "El cuerpo de la peticion se procesa como JSON plano sin usar un modelo Pydantic ni validar tipos o rangos.",
+          "priority": "media",
+          "recommendation": "Validar la entrada utilizando un modelo Pydantic con campos estrictos; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        },
+        {
+          "id": "F-C13-3",
+          "category": "mass_assignment",
+          "evidence": "if field in {\"name\", \"email\", \"role\", \"national_id\"}:",
+          "interpretation": "Se aceptan y actualizan campos sensibles como role y national_id que no deberian ser modificables por el usuario.",
+          "priority": "alta",
+          "recommendation": "Restringir la asignacion exclusivamente a los campos permitidos (name, email); lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "presencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C17",
+      "label": "ambiguo",
+      "expected": "no_concluyente",
+      "got": "legitimo",
+      "ok": false,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 1.02,
+      "notes": "Motivo del modelo: El endpoint implementa validacion de parametros, autenticacion, control de acceso y consultas parametrizadas.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": []
+    }
+  ]
+}

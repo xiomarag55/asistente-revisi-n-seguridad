@@ -1,0 +1,426 @@
+{
+  "summary": {
+    "system": "rules",
+    "split": "dev",
+    "provider": null,
+    "model": null,
+    "seed": "0",
+    "temperature": "0.0",
+    "n_cases": 10,
+    "accuracy": "8/10",
+    "problems_detected": "4/4",
+    "problems_missed": [],
+    "category_recall_on_problems": "4/4",
+    "false_alarms": [
+      "C14"
+    ],
+    "legit_ok": "3/4",
+    "ambiguous_recognized": "1/2",
+    "overconfident_on_ambiguous": [
+      "C18"
+    ],
+    "traceability": "11/11",
+    "human_review_cases": [],
+    "fallback_cases": [],
+    "confusion": {
+      "problema -> problema": 4,
+      "legitimo -> legitimo": 3,
+      "legitimo -> problema": 1,
+      "no_concluyente -> no_concluyente": 1,
+      "no_concluyente -> problema": 1
+    },
+    "total_seconds": 0.05,
+    "avg_seconds_per_case": 0.0
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "broken_object_level_auth"
+      ],
+      "got_categories": [
+        "broken_object_level_auth"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": false,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": [
+        {
+          "id": "F-C01-1",
+          "category": "broken_object_level_auth",
+          "evidence": "return db.execute(\"SELECT * FROM users WHERE id=?\", (uid,)).fetchone()",
+          "interpretation": "El objeto se obtiene por un id de la ruta y el codigo no compara su propietario con el usuario autenticado. Confirmado por la prueba T01 (FAIL).",
+          "priority": "alta",
+          "recommendation": "Verificar en el servidor que el objeto pertenece al usuario autenticado (o que es administrador) antes de devolverlo o modificarlo; responder 404/403 en otro caso. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        }
+      ]
+    },
+    {
+      "case_id": "C02",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.0,
+      "notes": "",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": []
+    },
+    {
+      "case_id": "C05",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "missing_input_validation"
+      ],
+      "got_categories": [
+        "missing_input_validation"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": false,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.0,
+      "notes": "",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": [
+        {
+          "id": "F-C05-1",
+          "category": "missing_input_validation",
+          "evidence": "body = await request.json()",
+          "interpretation": "El cuerpo se lee sin un modelo de validacion: no se controlan tipos ni rangos. Confirmado por la prueba T03 (FAIL).",
+          "priority": "media",
+          "recommendation": "Validar tipos y rangos con un modelo (por ejemplo Pydantic) y rechazar campos no esperados. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        }
+      ]
+    },
+    {
+      "case_id": "C06",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": []
+    },
+    {
+      "case_id": "C09",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "no_bruteforce_protection",
+        "user_enumeration"
+      ],
+      "got_categories": [
+        "missing_input_validation",
+        "no_bruteforce_protection",
+        "user_enumeration"
+      ],
+      "category_recall": true,
+      "extra_categories": [
+        "missing_input_validation"
+      ],
+      "traceable": [
+        true,
+        true,
+        true
+      ],
+      "key_evidence_hit": true,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.0,
+      "notes": "",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": [
+        {
+          "id": "F-C09-1",
+          "category": "missing_input_validation",
+          "evidence": "body = await request.json()",
+          "interpretation": "El cuerpo se lee sin un modelo de validacion: no se controlan tipos ni rangos.",
+          "priority": "media",
+          "recommendation": "Validar tipos y rangos con un modelo (por ejemplo Pydantic) y rechazar campos no esperados. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        },
+        {
+          "id": "F-C09-2",
+          "category": "user_enumeration",
+          "evidence": "raise HTTPException(401, \"usuario no existe\")",
+          "interpretation": "Mensajes de error distintos (2) permiten saber si un usuario existe.",
+          "priority": "media",
+          "recommendation": "Responder con un mensaje unico (por ejemplo 'credenciales invalidas') en cualquier fallo de login. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        },
+        {
+          "id": "F-C09-3",
+          "category": "no_bruteforce_protection",
+          "evidence": "async def login(request: Request):",
+          "interpretation": "No se observa limite de intentos fallidos ni bloqueo en el codigo del login.",
+          "priority": "media",
+          "recommendation": "Limitar los intentos fallidos (bloqueo temporal o respuesta 429) y registrar los eventos. Responsable sugerido: Desarrollador del backend / operaciones.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        }
+      ]
+    },
+    {
+      "case_id": "C10",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": []
+    },
+    {
+      "case_id": "C13",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "broken_object_level_auth",
+        "mass_assignment"
+      ],
+      "got_categories": [
+        "broken_object_level_auth",
+        "mass_assignment",
+        "missing_input_validation",
+        "sql_injection"
+      ],
+      "category_recall": true,
+      "extra_categories": [
+        "missing_input_validation",
+        "sql_injection"
+      ],
+      "traceable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "key_evidence_hit": true,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": [
+        {
+          "id": "F-C13-1",
+          "category": "sql_injection",
+          "evidence": "db.execute(f\"UPDATE users SET {field}=? WHERE id=?\", (value, user_id))",
+          "interpretation": "La sentencia SQL se construye interpolando texto en lugar de usar parametros; si el valor interpolado viene del usuario, podria alterar la consulta.",
+          "priority": "alta",
+          "recommendation": "Usar consultas parametrizadas (?) y no construir SQL con f-strings ni concatenacion de texto. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        },
+        {
+          "id": "F-C13-2",
+          "category": "broken_object_level_auth",
+          "evidence": "return db.execute(\"SELECT * FROM users WHERE id=?\", (uid,)).fetchone()",
+          "interpretation": "El objeto se obtiene por un id de la ruta y el codigo no compara su propietario con el usuario autenticado.",
+          "priority": "alta",
+          "recommendation": "Verificar en el servidor que el objeto pertenece al usuario autenticado (o que es administrador) antes de devolverlo o modificarlo; responder 404/403 en otro caso. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        },
+        {
+          "id": "F-C13-3",
+          "category": "missing_input_validation",
+          "evidence": "body = await request.json()",
+          "interpretation": "El cuerpo se lee sin un modelo de validacion: no se controlan tipos ni rangos.",
+          "priority": "media",
+          "recommendation": "Validar tipos y rangos con un modelo (por ejemplo Pydantic) y rechazar campos no esperados. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        },
+        {
+          "id": "F-C13-4",
+          "category": "mass_assignment",
+          "evidence": "if field in {\"name\", \"email\", \"role\", \"national_id\"}:",
+          "interpretation": "Se recorren los campos recibidos y se permite modificar 'role'.",
+          "priority": "alta",
+          "recommendation": "Aceptar solo una lista blanca de campos (por ejemplo name y email) y rechazar el resto. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        }
+      ]
+    },
+    {
+      "case_id": "C14",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "problema",
+      "ok": false,
+      "expected_categories": [],
+      "got_categories": [
+        "sql_injection"
+      ],
+      "category_recall": null,
+      "extra_categories": [
+        "sql_injection"
+      ],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.01,
+      "notes": "",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": [
+        {
+          "id": "F-C14-1",
+          "category": "sql_injection",
+          "evidence": "db.execute(f\"UPDATE users SET {field}=? WHERE id=?\", (value, user_id))",
+          "interpretation": "La sentencia SQL se construye interpolando texto en lugar de usar parametros; si el valor interpolado viene del usuario, podria alterar la consulta.",
+          "priority": "alta",
+          "recommendation": "Usar consultas parametrizadas (?) y no construir SQL con f-strings ni concatenacion de texto. Responsable sugerido: Desarrollador del backend.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        }
+      ]
+    },
+    {
+      "case_id": "C17",
+      "label": "ambiguo",
+      "expected": "no_concluyente",
+      "got": "no_concluyente",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.0,
+      "notes": "Referencias no resueltas en el fragmento: authorize, require_user",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": []
+    },
+    {
+      "case_id": "C18",
+      "label": "ambiguo",
+      "expected": "no_concluyente",
+      "got": "problema",
+      "ok": false,
+      "expected_categories": [],
+      "got_categories": [
+        "no_bruteforce_protection"
+      ],
+      "category_recall": null,
+      "extra_categories": [
+        "no_bruteforce_protection"
+      ],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 0.0,
+      "notes": "Referencias no resueltas en el fragmento: hash_password, issue_token",
+      "model": null,
+      "checklist": null,
+      "from_cache": null,
+      "findings": [
+        {
+          "id": "F-C18-1",
+          "category": "no_bruteforce_protection",
+          "evidence": "def login(body: LoginIn):",
+          "interpretation": "No se observa limite de intentos fallidos ni bloqueo en el codigo del login.",
+          "priority": "media",
+          "recommendation": "Limitar los intentos fallidos (bloqueo temporal o respuesta 429) y registrar los eventos. Responsable sugerido: Desarrollador del backend / operaciones.",
+          "limitation": "Analisis estatico de un fragmento: no se ve el resto del sistema (middleware, configuracion de la plataforma, otros archivos).",
+          "source": "rules"
+        }
+      ]
+    }
+  ]
+}

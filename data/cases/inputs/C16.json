@@ -1,0 +1,13 @@
+{
+  "case_id": "C16",
+  "endpoint": "GET /health",
+  "spec": {
+    "summary": "Estado del servicio.",
+    "security": "publico",
+    "responses": {
+      "200": "ok"
+    }
+  },
+  "code": "@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}",
+  "test_result": null
+}

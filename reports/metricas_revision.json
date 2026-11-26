@@ -1,0 +1,32 @@
+{
+  "recomendaciones_utiles": {
+    "rules": {
+      "total": 11,
+      "revisadas": 11,
+      "utiles": 8,
+      "porcentaje_utiles": 72.7,
+      "pendientes": 0
+    },
+    "ai": {
+      "total": 8,
+      "revisadas": 8,
+      "utiles": 8,
+      "porcentaje_utiles": 100.0,
+      "pendientes": 0
+    },
+    "hybrid": {
+      "total": 9,
+      "revisadas": 9,
+      "utiles": 9,
+      "porcentaje_utiles": 100.0,
+      "pendientes": 0
+    }
+  },
+  "tiempo_revision": {
+    "casos_medidos": 10,
+    "casos_totales": 10,
+    "promedio_minutos_manual": 6.8,
+    "promedio_minutos_con_asistente": 2.65,
+    "reduccion_pct": 61.0
+  }
+}

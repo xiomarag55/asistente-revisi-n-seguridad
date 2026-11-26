@@ -1,0 +1,130 @@
+{
+  "target": "fixed",
+  "run_at": "2026-11-25T21:06:27+00:00",
+  "summary": {
+    "pass": 9,
+    "fail": 0
+  },
+  "results": [
+    {
+      "test_id": "T01",
+      "title": "Control de acceso a objetos ajenos",
+      "endpoint": "GET /orders/{id}",
+      "category": "API1:2023 BOLA",
+      "action": "GET /orders/2 como alice (orden de bob)",
+      "result": "PASS",
+      "evidence": {
+        "status": 404,
+        "body": "{\"detail\":\"no encontrado\"}"
+      }
+    },
+    {
+      "test_id": "T02",
+      "title": "Exposicion excesiva de datos",
+      "endpoint": "GET /users/{id}",
+      "category": "API3:2023 Broken Object Property Level Authorization",
+      "action": "GET /users/1 como alice (propio perfil)",
+      "result": "PASS",
+      "evidence": {
+        "status": 200,
+        "body": "{\"id\":1,\"name\":\"Alice Lab\",\"email\":\"alice@lab.test\"}"
+      }
+    },
+    {
+      "test_id": "T03",
+      "title": "Validacion de entradas",
+      "endpoint": "POST /orders",
+      "category": "API4/API10 (validacion y consumo de recursos)",
+      "action": "POST /orders con quantity=-5",
+      "result": "PASS",
+      "evidence": {
+        "status": 422,
+        "body": "{\"detail\":[{\"type\":\"greater_than\",\"loc\":[\"body\",\"quantity\"],\"msg\":\"Input should be greater than 0\",\"input\":-5,\"ctx\":{\"gt\":0}}]}"
+      }
+    },
+    {
+      "test_id": "T04",
+      "title": "Autenticacion en endpoint administrativo",
+      "endpoint": "GET /admin/users",
+      "category": "API5:2023 Broken Function Level Authorization",
+      "action": "GET /admin/users sin credenciales",
+      "result": "PASS",
+      "evidence": {
+        "status": 401,
+        "body": "{\"detail\":\"no autenticado\"}"
+      }
+    },
+    {
+      "test_id": "T05",
+      "title": "Enumeracion de usuarios en login",
+      "endpoint": "POST /login",
+      "category": "API2:2023 Broken Authentication",
+      "action": "POST /login: usuario inexistente vs clave incorrecta",
+      "result": "PASS",
+      "evidence": {
+        "usuario_inexistente": {
+          "status": 401,
+          "body": "{\"detail\":\"credenciales invalidas\"}"
+        },
+        "clave_incorrecta": {
+          "status": 401,
+          "body": "{\"detail\":\"credenciales invalidas\"}"
+        }
+      }
+    },
+    {
+      "test_id": "T06",
+      "title": "Proteccion contra fuerza bruta",
+      "endpoint": "POST /login",
+      "category": "API2:2023 Broken Authentication",
+      "action": "10 intentos fallidos consecutivos en POST /login",
+      "result": "PASS",
+      "evidence": {
+        "status": 429,
+        "body": "{\"detail\":\"demasiados intentos\"}"
+      }
+    },
+    {
+      "test_id": "T07",
+      "title": "Inyeccion SQL en busqueda",
+      "endpoint": "GET /search",
+      "category": "Injection (API8:2023 Security Misconfiguration / validacion)",
+      "action": "GET /search?q=<payload de prueba> (comportamiento de la consulta)",
+      "result": "PASS",
+      "evidence": {
+        "normal": {
+          "status": 200,
+          "body": "[{\"id\":10,\"name\":\"Cuaderno\"}]"
+        },
+        "payload_de_prueba": {
+          "status": 200,
+          "body": "[]"
+        }
+      }
+    },
+    {
+      "test_id": "T08",
+      "title": "Asignacion masiva de propiedades",
+      "endpoint": "PUT /users/{id}",
+      "category": "API3:2023 Broken Object Property Level Authorization",
+      "action": "PUT /users/1 con campo role=admin como usuario normal",
+      "result": "PASS",
+      "evidence": {
+        "status": 422,
+        "body": "{\"detail\":[{\"type\":\"extra_forbidden\",\"loc\":[\"body\",\"role\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"admin\"}]}"
+      }
+    },
+    {
+      "test_id": "T09",
+      "title": "Endpoint de depuracion expuesto",
+      "endpoint": "GET /debug/config",
+      "category": "API8:2023 Security Misconfiguration",
+      "action": "GET /debug/config sin credenciales",
+      "result": "PASS",
+      "evidence": {
+        "status": 404,
+        "body": "{\"detail\":\"Not Found\"}"
+      }
+    }
+  ]
+}

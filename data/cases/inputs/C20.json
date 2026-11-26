@@ -1,0 +1,15 @@
+{
+  "case_id": "C20",
+  "endpoint": "GET /admin/users",
+  "spec": {
+    "summary": "Lista usuarios. Solo administradores.",
+    "security": "Bearer token, rol admin",
+    "responses": {
+      "200": "lista",
+      "401": "no autenticado",
+      "403": "prohibido"
+    }
+  },
+  "code": "@app.get(\"/admin/users\")\ndef admin_users(user=Depends(get_current_user)):\n    rows = db.execute(\"SELECT id, username, email, role FROM users\").fetchall()\n    return [dict(r) for r in rows]",
+  "test_result": null
+}

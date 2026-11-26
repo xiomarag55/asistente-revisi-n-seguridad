@@ -1,0 +1,79 @@
+{
+  "summary": {
+    "system": "ai",
+    "split": "dev",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "seed": "0",
+    "temperature": "0.0",
+    "n_cases": 1,
+    "accuracy": "1/1",
+    "problems_detected": "1/1",
+    "problems_missed": [],
+    "category_recall_on_problems": "1/1",
+    "false_alarms": [],
+    "legit_ok": "0/0",
+    "ambiguous_recognized": "0/0",
+    "overconfident_on_ambiguous": [],
+    "traceability": "1/1",
+    "human_review_cases": [],
+    "fallback_cases": [],
+    "confusion": {
+      "problema -> problema": 1
+    },
+    "total_seconds": 1.74,
+    "avg_seconds_per_case": 1.74
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "broken_object_level_auth"
+      ],
+      "got_categories": [
+        "broken_object_level_auth"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": false,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 1.74,
+      "notes": "Motivo del modelo: Se devuelve la orden de otro usuario sin comprobar la propiedad.",
+      "model": "gemini-3.5-flash-lite",
+      "checklist": {
+        "broken_object_level_auth": "si",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C01-1",
+          "category": "broken_object_level_auth",
+          "evidence": "def get_order(order_id: int, authorization: Optional[str] = Header(None)):",
+          "interpretation": "Cualquier usuario autenticado puede leer órdenes ajenas cambiando el order_id.",
+          "priority": "alta",
+          "recommendation": "Comparar el user_id de la orden con el id del usuario autenticado; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    }
+  ]
+}

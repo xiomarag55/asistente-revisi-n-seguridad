@@ -1,0 +1,74 @@
+{
+  "n_casos_comparados": 4,
+  "mismo_veredicto": "3/4",
+  "mismas_categorias": "4/4",
+  "consistencia_veredicto_pct": 75.0,
+  "base": {
+    "system": "ai",
+    "model": "gemini-3.5-flash-lite",
+    "seed": "0",
+    "temperature": "0.0"
+  },
+  "repeticion": {
+    "system": "ai",
+    "model": "gemini-3.5-flash-lite",
+    "seed": "1",
+    "temperature": "0.7"
+  },
+  "casos": [
+    {
+      "case_id": "C01",
+      "veredicto_base": "problema",
+      "veredicto_repeticion": "problema",
+      "categorias_base": [
+        "broken_object_level_auth"
+      ],
+      "categorias_repeticion": [
+        "broken_object_level_auth"
+      ],
+      "mismo_veredicto": true,
+      "mismas_categorias": true
+    },
+    {
+      "case_id": "C09",
+      "veredicto_base": "problema",
+      "veredicto_repeticion": "problema",
+      "categorias_base": [
+        "no_bruteforce_protection",
+        "user_enumeration"
+      ],
+      "categorias_repeticion": [
+        "no_bruteforce_protection",
+        "user_enumeration"
+      ],
+      "mismo_veredicto": true,
+      "mismas_categorias": true
+    },
+    {
+      "case_id": "C13",
+      "veredicto_base": "problema",
+      "veredicto_repeticion": "problema",
+      "categorias_base": [
+        "broken_object_level_auth",
+        "mass_assignment",
+        "missing_input_validation"
+      ],
+      "categorias_repeticion": [
+        "broken_object_level_auth",
+        "mass_assignment",
+        "missing_input_validation"
+      ],
+      "mismo_veredicto": true,
+      "mismas_categorias": true
+    },
+    {
+      "case_id": "C17",
+      "veredicto_base": "no_concluyente",
+      "veredicto_repeticion": "legitimo",
+      "categorias_base": [],
+      "categorias_repeticion": [],
+      "mismo_veredicto": false,
+      "mismas_categorias": true
+    }
+  ]
+}

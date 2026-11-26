@@ -1,0 +1,30 @@
+{
+  "case_id": "C01",
+  "endpoint": "GET /orders/{order_id}",
+  "spec": {
+    "summary": "Devuelve una orden del usuario autenticado.",
+    "security": "Bearer token",
+    "parameters": [
+      {
+        "name": "order_id",
+        "in": "path",
+        "type": "integer"
+      }
+    ],
+    "responses": {
+      "200": "orden",
+      "401": "no autenticado",
+      "404": "no encontrada"
+    }
+  },
+  "code": "def user_from_token(authorization: Optional[str]):\n    if not authorization or not authorization.startswith(\"Bearer \"):\n        return None\n    uid = TOKENS.get(authorization.split(\" \", 1)[1])\n    if uid is None:\n        return None\n    return db.execute(\"SELECT * FROM users WHERE id=?\", (uid,)).fetchone()\n\n@app.get(\"/orders/{order_id}\")\ndef get_order(order_id: int, authorization: Optional[str] = Header(None)):\n    user = user_from_token(authorization)\n    if user is None:\n        raise HTTPException(401, \"no autenticado\")\n    order = db.execute(\"SELECT * FROM orders WHERE id=?\", (order_id,)).fetchone()\n    if order is None:\n        raise HTTPException(404, \"no encontrado\")\n    return dict(order)",
+  "test_result": {
+    "test_id": "T01",
+    "action": "GET /orders/2 como alice (orden de bob)",
+    "result": "FAIL",
+    "evidence": {
+      "status": 200,
+      "body": "{\"id\":2,\"user_id\":2,\"product_id\":11,\"quantity\":1}"
+    }
+  }
+}

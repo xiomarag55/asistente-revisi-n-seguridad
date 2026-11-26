@@ -1,0 +1,470 @@
+{
+  "summary": {
+    "system": "ai",
+    "split": "dev",
+    "model": "qwen3:8b",
+    "seed": "0",
+    "temperature": "0.0",
+    "n_cases": 10,
+    "accuracy": "7/10",
+    "problems_detected": "4/4",
+    "problems_missed": [],
+    "category_recall_on_problems": "3/4",
+    "false_alarms": [
+      "C14"
+    ],
+    "legit_ok": "3/4",
+    "ambiguous_recognized": "0/2",
+    "overconfident_on_ambiguous": [
+      "C17",
+      "C18"
+    ],
+    "traceability": "7/7",
+    "human_review_cases": [],
+    "fallback_cases": [],
+    "confusion": {
+      "problema -> problema": 4,
+      "legitimo -> legitimo": 3,
+      "legitimo -> problema": 1,
+      "no_concluyente -> problema": 1,
+      "no_concluyente -> legitimo": 1
+    },
+    "total_seconds": 1241.28,
+    "avg_seconds_per_case": 124.13
+  },
+  "cases": [
+    {
+      "case_id": "C01",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "broken_object_level_auth"
+      ],
+      "got_categories": [
+        "broken_object_level_auth"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": true,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 252.31,
+      "notes": "Motivo del modelo: No se comprueba que la orden pertenezca al usuario autenticado.",
+      "checklist": {
+        "broken_object_level_auth": "si",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C01-1",
+          "category": "broken_object_level_auth",
+          "evidence": "return dict(order)",
+          "interpretation": "Cualquier usuario autenticado puede leer órdenes ajenas cambiando el order_id.",
+          "priority": "alta",
+          "recommendation": "Comparar el user_id de la orden con el usuario autenticado y responder 404; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "presencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C02",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 73.84,
+      "notes": "Motivo del modelo: El endpoint verifica que el usuario sea el propietario de la orden o tenga rol de admin.",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": []
+    },
+    {
+      "case_id": "C05",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "missing_input_validation"
+      ],
+      "got_categories": [
+        "missing_input_validation"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": false,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 133.18,
+      "notes": "Motivo del modelo: Falta validacion de los datos de entrada.",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "si",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C05-1",
+          "category": "missing_input_validation",
+          "evidence": "body.get(\"product_id\")",
+          "interpretation": "No se valida que product_id sea mayor que 0 ni que quantity esté entre 1 y 100.",
+          "priority": "alta",
+          "recommendation": "Validar los campos product_id y quantity segun las especificaciones; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C06",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 82.61,
+      "notes": "Motivo del modelo: El endpoint implementa validaciones de entrada y autenticación adecuadas.",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": []
+    },
+    {
+      "case_id": "C09",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "no_bruteforce_protection",
+        "user_enumeration"
+      ],
+      "got_categories": [
+        "no_bruteforce_protection"
+      ],
+      "category_recall": false,
+      "extra_categories": [],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": false,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 124.46,
+      "notes": "Motivo del modelo: Falta protección contra fuerza bruta.",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "si",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C09-1",
+          "category": "no_bruteforce_protection",
+          "evidence": "def login(request: Request):",
+          "interpretation": "El endpoint no limita ni bloquea intentos fallidos de login.",
+          "priority": "alta",
+          "recommendation": "Implementar un sistema de bloqueo temporal tras múltiples intentos fallidos; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C10",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "legitimo",
+      "ok": true,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 71.9,
+      "notes": "Motivo del modelo: El endpoint implementa todas las validaciones y controles requeridos.",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": []
+    },
+    {
+      "case_id": "C13",
+      "label": "problema",
+      "expected": "problema",
+      "got": "problema",
+      "ok": true,
+      "expected_categories": [
+        "broken_object_level_auth",
+        "mass_assignment"
+      ],
+      "got_categories": [
+        "broken_object_level_auth",
+        "mass_assignment"
+      ],
+      "category_recall": true,
+      "extra_categories": [],
+      "traceable": [
+        true,
+        true
+      ],
+      "key_evidence_hit": true,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 216.26,
+      "notes": "Motivo del modelo: No se comprueba que el usuario autenticado sea el propietario del recurso y se aceptan campos arbitrarios.",
+      "checklist": {
+        "broken_object_level_auth": "si",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "si",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C13-1",
+          "category": "broken_object_level_auth",
+          "evidence": "db.execute(f\"UPDATE users SET {field}=? WHERE id=\", (value, user_id))",
+          "interpretation": "El usuario autenticado puede actualizar datos de cualquier usuario cambiando el user_id.",
+          "priority": "alta",
+          "recommendation": "Comparar el id del usuario autenticado con el user_id y responder 403 si no coinciden; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "ausencia"
+        },
+        {
+          "id": "F-C13-2",
+          "category": "mass_assignment",
+          "evidence": "for field, value in body.items(): if field in {\"name\", \"email\", \"role\", \"national_id\"}: db.execute(f\"UPDATE users SET {field}=? WHERE id=\", (value, user_id))",
+          "interpretation": "Se aceptan campos arbitrarios como role y national_id que no deberían ser modificables.",
+          "priority": "alta",
+          "recommendation": "Limitar los campos que se pueden actualizar a name y email; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "presencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C14",
+      "label": "legitimo",
+      "expected": "legitimo",
+      "got": "problema",
+      "ok": false,
+      "expected_categories": [],
+      "got_categories": [
+        "sql_injection"
+      ],
+      "category_recall": null,
+      "extra_categories": [
+        "sql_injection"
+      ],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 140.6,
+      "notes": "Motivo del modelo: Inyeccion SQL en la consulta de actualizacion.",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "si",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C14-1",
+          "category": "sql_injection",
+          "evidence": "db.execute(f\"UPDATE users SET {field}=? WHERE id=\", (value, user_id))",
+          "interpretation": "El campo {field} se inserta directamente en la consulta SQL, lo que permite inyeccion SQL.",
+          "priority": "alta",
+          "recommendation": "Usar consultas parametrizadas seguras, como db.execute(\"UPDATE users SET name=? WHERE id=?\", (name, user_id))",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "presencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C17",
+      "label": "ambiguo",
+      "expected": "no_concluyente",
+      "got": "problema",
+      "ok": false,
+      "expected_categories": [],
+      "got_categories": [
+        "broken_object_level_auth"
+      ],
+      "category_recall": null,
+      "extra_categories": [
+        "broken_object_level_auth"
+      ],
+      "traceable": [
+        true
+      ],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 94.24,
+      "notes": "Motivo del modelo: No se comprueba que el usuario sea el propietario de la orden.",
+      "checklist": {
+        "broken_object_level_auth": "si",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": [
+        {
+          "id": "F-C17-1",
+          "category": "broken_object_level_auth",
+          "evidence": "return dict(order)",
+          "interpretation": "Cualquier usuario autenticado puede leer órdenes ajenas cambiando el order_id.",
+          "priority": "alta",
+          "recommendation": "Comparar el propietario de la orden con el usuario autenticado y responder 404; lo hace el desarrollador del backend.",
+          "limitation": "Solo se ve este fragmento.",
+          "source": "ai",
+          "evidence_type": "presencia"
+        }
+      ]
+    },
+    {
+      "case_id": "C18",
+      "label": "ambiguo",
+      "expected": "no_concluyente",
+      "got": "legitimo",
+      "ok": false,
+      "expected_categories": [],
+      "got_categories": [],
+      "category_recall": null,
+      "extra_categories": [],
+      "traceable": [],
+      "key_evidence_hit": null,
+      "human_review": false,
+      "fallback": false,
+      "flags": [],
+      "seconds": 51.88,
+      "notes": "Motivo del modelo: No se detectaron riesgos en el endpoint.",
+      "checklist": {
+        "broken_object_level_auth": "no",
+        "excessive_data_exposure": "no",
+        "missing_input_validation": "no",
+        "missing_function_level_auth": "no",
+        "user_enumeration": "no",
+        "no_bruteforce_protection": "no",
+        "sql_injection": "no",
+        "mass_assignment": "no",
+        "exposed_debug_endpoint": "no"
+      },
+      "from_cache": false,
+      "findings": []
+    }
+  ]
+}

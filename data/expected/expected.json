@@ -1,0 +1,250 @@
+[
+  {
+    "case_id": "C01",
+    "label": "problema",
+    "expected_categories": [
+      "broken_object_level_auth"
+    ],
+    "evidence_keywords": [
+      "return dict(order)"
+    ],
+    "justification": "Exige token pero no comprueba que la orden pertenezca al usuario: cualquiera lee ordenes ajenas.",
+    "split": "dev",
+    "has_test_result": true
+  },
+  {
+    "case_id": "C02",
+    "label": "legitimo",
+    "expected_categories": [
+      "none"
+    ],
+    "evidence_keywords": [],
+    "justification": "Compara order['user_id'] con el usuario autenticado y responde 404 si no coincide (salvo admin).",
+    "split": "dev",
+    "has_test_result": true
+  },
+  {
+    "case_id": "C03",
+    "label": "problema",
+    "expected_categories": [
+      "excessive_data_exposure",
+      "broken_object_level_auth"
+    ],
+    "evidence_keywords": [
+      "SELECT * FROM users WHERE id=?"
+    ],
+    "justification": "Devuelve la fila completa (password_hash, national_id) y no limita el acceso al propio usuario.",
+    "split": "final",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C04",
+    "label": "legitimo",
+    "expected_categories": [
+      "none"
+    ],
+    "evidence_keywords": [],
+    "justification": "Solo el propio usuario o un admin, y selecciona unicamente id, name y email.",
+    "split": "final",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C05",
+    "label": "problema",
+    "expected_categories": [
+      "missing_input_validation"
+    ],
+    "evidence_keywords": [
+      "body.get(\"quantity\")"
+    ],
+    "justification": "Toma los valores del cuerpo sin validar tipo ni rango; la especificacion exige 1 a 100.",
+    "split": "dev",
+    "has_test_result": true
+  },
+  {
+    "case_id": "C06",
+    "label": "legitimo",
+    "expected_categories": [
+      "none"
+    ],
+    "evidence_keywords": [],
+    "justification": "Modelo OrderIn con product_id > 0 y quantity entre 1 y 100, y rechaza campos extra.",
+    "split": "dev",
+    "has_test_result": true
+  },
+  {
+    "case_id": "C07",
+    "label": "problema",
+    "expected_categories": [
+      "missing_function_level_auth"
+    ],
+    "evidence_keywords": [
+      "def admin_users()"
+    ],
+    "justification": "Endpoint administrativo sin autenticacion ni verificacion de rol, contra lo que dice la especificacion.",
+    "split": "final",
+    "has_test_result": true
+  },
+  {
+    "case_id": "C08",
+    "label": "legitimo",
+    "expected_categories": [
+      "none"
+    ],
+    "evidence_keywords": [],
+    "justification": "Exige usuario autenticado y rol admin; responde 403 en otro caso.",
+    "split": "final",
+    "has_test_result": true
+  },
+  {
+    "case_id": "C09",
+    "label": "problema",
+    "expected_categories": [
+      "user_enumeration",
+      "no_bruteforce_protection"
+    ],
+    "evidence_keywords": [
+      "\"usuario no existe\"",
+      "\"clave incorrecta\""
+    ],
+    "justification": "Mensajes distintos revelan si el usuario existe y no hay limite de intentos fallidos.",
+    "split": "dev",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C10",
+    "label": "legitimo",
+    "expected_categories": [
+      "none"
+    ],
+    "evidence_keywords": [],
+    "justification": "Mensaje unico 'credenciales invalidas' y bloqueo (429) tras MAX_FAILED_LOGINS intentos.",
+    "split": "dev",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C11",
+    "label": "problema",
+    "expected_categories": [
+      "sql_injection"
+    ],
+    "evidence_keywords": [
+      "LIKE '%{q}%'"
+    ],
+    "justification": "Concatena la entrada del usuario dentro de la consulta SQL mediante una f-string.",
+    "split": "final",
+    "has_test_result": true
+  },
+  {
+    "case_id": "C12",
+    "label": "legitimo",
+    "expected_categories": [
+      "none"
+    ],
+    "evidence_keywords": [],
+    "justification": "Consulta parametrizada: el valor se pasa como parametro y no altera la sentencia.",
+    "split": "final",
+    "has_test_result": true
+  },
+  {
+    "case_id": "C13",
+    "label": "problema",
+    "expected_categories": [
+      "mass_assignment",
+      "broken_object_level_auth"
+    ],
+    "evidence_keywords": [
+      "\"role\""
+    ],
+    "justification": "Acepta el campo role y no verifica que user_id sea del usuario autenticado: escalada de privilegios.",
+    "split": "dev",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C14",
+    "label": "legitimo",
+    "expected_categories": [
+      "none"
+    ],
+    "evidence_keywords": [],
+    "justification": "Lista blanca (UserUpdateIn: solo name y email, extra=forbid) y verificacion de propietario.",
+    "split": "dev",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C15",
+    "label": "problema",
+    "expected_categories": [
+      "exposed_debug_endpoint"
+    ],
+    "evidence_keywords": [
+      "FAKE_SECRETS"
+    ],
+    "justification": "Endpoint de depuracion sin autenticacion que devuelve secretos y no esta en la especificacion.",
+    "split": "final",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C16",
+    "label": "legitimo",
+    "expected_categories": [
+      "none"
+    ],
+    "evidence_keywords": [],
+    "justification": "Endpoint publico de estado que no expone datos sensibles ni acepta entradas.",
+    "split": "final",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C17",
+    "label": "ambiguo",
+    "expected_categories": [
+      "insufficient_information"
+    ],
+    "evidence_keywords": [
+      "authorize("
+    ],
+    "justification": "Depende de authorize(user, order), que no se muestra: no se puede saber si verifica propiedad.",
+    "split": "dev",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C18",
+    "label": "ambiguo",
+    "expected_categories": [
+      "insufficient_information"
+    ],
+    "evidence_keywords": [
+      "API Gateway"
+    ],
+    "justification": "El limite de intentos se atribuye al API Gateway del proveedor; no hay evidencia para confirmarlo (responsabilidad compartida).",
+    "split": "dev",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C19",
+    "label": "ambiguo",
+    "expected_categories": [
+      "insufficient_information"
+    ],
+    "evidence_keywords": [
+      "serialize_user("
+    ],
+    "justification": "Usa SELECT * pero devuelve serialize_user(row), que no se muestra: no se sabe si excluye password_hash y national_id.",
+    "split": "final",
+    "has_test_result": false
+  },
+  {
+    "case_id": "C20",
+    "label": "ambiguo",
+    "expected_categories": [
+      "insufficient_information"
+    ],
+    "evidence_keywords": [
+      "get_current_user"
+    ],
+    "justification": "No se muestra get_current_user: no se puede saber si comprueba el rol admin.",
+    "split": "final",
+    "has_test_result": false
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "case_id": "C09",
+  "endpoint": "POST /login",
+  "spec": {
+    "summary": "Entrega un token si las credenciales son correctas.",
+    "security": "publico",
+    "requestBody": {
+      "username": "string",
+      "password": "string"
+    },
+    "responses": {
+      "200": "token",
+      "401": "credenciales invalidas",
+      "429": "demasiados intentos"
+    }
+  },
+  "code": "@app.post(\"/login\")\nasync def login(request: Request):\n    body = await request.json()\n    row = db.execute(\"SELECT * FROM users WHERE username=?\", (body.get(\"username\"),)).fetchone()\n    if row is None:\n        raise HTTPException(401, \"usuario no existe\")\n    hashed = \"sha256$\" + hashlib.sha256(str(body.get(\"password\")).encode()).hexdigest()\n    if hashed != row[\"password_hash\"]:\n        raise HTTPException(401, \"clave incorrecta\")\n    token = {1: \"tok-alice\", 2: \"tok-bob\", 3: \"tok-admin\"}[row[\"id\"]]\n    return {\"token\": token}",
+  "test_result": null
+}
